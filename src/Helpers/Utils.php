@@ -245,13 +245,23 @@ class Utils {
     }
 
     /**
-     * Get unique site ID
+     * Get or create the unique site ID persisted in wp_options.
      *
-     * @return string Unique site ID
+     * Uses the shared `linno_telemetry_unique_id` option (UUID v4) so every
+     * WordPress installation has a stable identifier independent of its URL.
+     *
+     * @return string Unique site ID (UUID v4).
      * @since 1.0.0
      */
-    public static function getUniqueSiteId(): string
-    {
-        return md5( home_url() );
+    public static function getUniqueSiteId(): string {
+        $option_name = 'linno_telemetry_unique_id';
+        $unique_id   = get_option( $option_name );
+
+        if ( empty( $unique_id ) || ! is_string( $unique_id ) ) {
+            $unique_id = self::generateProfileId();
+            update_option( $option_name, $unique_id, false );
+        }
+
+        return $unique_id;
     }
 }

@@ -24,8 +24,12 @@ class PostHogDriver implements DriverInterface
             $identify = $properties['__identify'] ?? [];
             unset($properties['__identify']);
 
+            $distinctId = !empty($properties['unique_id']) && is_string($properties['unique_id'])
+                ? $properties['unique_id']
+                : Utils::getSiteProfileId();
+
             PostHog::capture([
-                'distinctId' => Utils::getUniqueSiteId(),
+                'distinctId' => $distinctId,
                 'event' => $event,
                 'properties' => $properties,
                 '$set' => $identify,
